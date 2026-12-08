@@ -585,7 +585,11 @@ const DATA = {"blends": [{"c": 1, "nAr": "أرز مدخن", "nEn": "Smoky Cedar"
     expanded = false; filter = 'all'; brew = 'all';
     renderFilters(); renderBrew(); renderGrid(); renderQuiz();
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    const p = new URLSearchParams(location.search);
+    p.delete('b');
+    ['purpose', 'brew', 'taste', 'budget', 'strength', 'roast'].forEach(k => p.delete('q_' + k));
+    const qs = p.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
   }
   const hb = $('#homeBtn');
   if (hb) hb.addEventListener('click', e => { e.preventDefault(); goHome(); });
@@ -608,4 +612,4 @@ const DATA = {"blends": [{"c": 1, "nAr": "أرز مدخن", "nEn": "Smoky Cedar"
 
 </script>
 </body>
-</html>
+  </html>

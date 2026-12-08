@@ -532,7 +532,7 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
     const fam = famName(b.fam);
     const bits = [];
     if (lang === 'ar') {
-      bits.push('طعمه الأساسي ' + fam + (b.fam2 ? ' مع لمسة ' + famName(b.fam2) + (b.fam2 === 'FLR' ? ' زهرية' : '') : ''));
+      bits.push('طعمه الأساسي ' + fam + (b.fam2 ? ' مع لمسة ' + famName(b.fam2) : ''));
       bits.push('ريحته ' + f1(p.r) + '/10 ومرارته ' + f1(p.t) + '/10');
       if (a.purpose === 'energy') bits.push(b.rob > 0 ? ('قوته ' + f1(p.st) + '/10، وفيه روبوستا ' + b.rob + '% وده اللي بيزوّد الكافيين والطاقة') : ('قوته ' + f1(p.st) + '/10، ومن غير روبوستا فالكافيين فيه أقل'));
       if (a.budget === 'cheap' && b.band) {
@@ -540,19 +540,19 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
         if (bp) bits.push(bp);
       }
       const ppA = pricePct(b);
-      if (a.budget === 'taste') bits.push(ppA >= .66 ? 'وسعره في أعلى فئة عندنا' : 'وسعره أقرب حاجة للفئة اللي طلبتها');
-      if (a.budget === 'mid') bits.push(Math.abs(ppA - .5) <= .22 ? 'وسعره في الوسط' : 'وسعره أقرب حاجة للوسط');
+      if (a.budget === 'taste') bits.push(ppA >= .66 ? 'سعره في أعلى فئة عندنا' : 'سعره أقرب حاجة للفئة اللي طلبتها');
+      if (a.budget === 'mid') bits.push(Math.abs(ppA - .5) <= .22 ? 'سعره في الوسط' : 'سعره أقرب حاجة للوسط');
       const tgA = cupTarget(a.strength);
-      bits.push(Math.abs(p.b - tgA.b) <= .8 ? ('وجسمه ' + f1(p.b) + '/10 زي الفنجان اللي طلبته') : (p.b > tgA.b ? ('وجسمه ' + f1(p.b) + '/10، أتقل شوية من اللي طلبته') : ('وجسمه ' + f1(p.b) + '/10، أخف شوية من اللي طلبته')));
+      bits.push(Math.abs(p.b - tgA.b) <= .8 ? ('جسمه ' + f1(p.b) + '/10 زي الفنجان اللي طلبته') : (p.b > tgA.b ? ('جسمه ' + f1(p.b) + '/10، أتقل شوية من اللي طلبته') : ('جسمه ' + f1(p.b) + '/10، أخف شوية من اللي طلبته')));
       if (b.rob === 0 && a.purpose !== 'energy') bits.push('من غير روبوستا خالص');
     } else {
-      bits.push('its core taste is ' + fam + (b.fam2 ? ' with a ' + famName(b.fam2) + ' edge' + (b.fam2 === 'FLR' ? ' of flowers' : '') : ''));
+      bits.push('its core taste is ' + fam + (b.fam2 ? ' with a ' + famName(b.fam2) + ' edge' : ''));
       bits.push('aroma ' + f1(p.r) + '/10 and bitterness ' + f1(p.t) + '/10');
       if (a.purpose === 'energy') bits.push(b.rob > 0 ? ('strength ' + f1(p.st) + '/10, and ' + b.rob + '% robusta is what raises the caffeine and the energy') : ('strength ' + f1(p.st) + '/10, with no robusta so the caffeine is lower'));
       if (a.budget === 'cheap' && b.band) bits.push('it sits in the ' + T('band' + b.band) + ' band');
       const ppE = pricePct(b);
-      if (a.budget === 'taste') bits.push(ppE >= .66 ? 'and it sits in our top price tier' : 'and it is the closest we have to that price tier');
-      if (a.budget === 'mid') bits.push(Math.abs(ppE - .5) <= .22 ? 'and it sits in the middle of the price range' : 'and it is the closest to the middle price range');
+      if (a.budget === 'taste') bits.push(ppE >= .66 ? 'it sits in our top price tier' : 'it is the closest we have to that price tier');
+      if (a.budget === 'mid') bits.push(Math.abs(ppE - .5) <= .22 ? 'it sits in the middle of the price range' : 'it is the closest to the middle price range');
       const tgE = cupTarget(a.strength);
       bits.push(Math.abs(p.b - tgE.b) <= .8 ? ('body ' + f1(p.b) + '/10, right where you asked') : (p.b > tgE.b ? ('body ' + f1(p.b) + '/10, a touch heavier than you asked') : ('body ' + f1(p.b) + '/10, a touch lighter than you asked')));
       if (b.rob === 0 && a.purpose !== 'energy') bits.push('no robusta at all');

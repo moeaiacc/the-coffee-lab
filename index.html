@@ -278,8 +278,9 @@ return { split: false, ar: [ar], en: [en] };
 }
 
 function brewTag(b){
-var list = (b.brew || []).slice();
-if (typeParts(b).split) list = list.filter(function(k){ return k !== 'trk'; });
+
+var shown = typeParts(b)[lang].join(' ');
+var list = (b.brew || []).filter(function(k){ return shown.indexOf(brewLabel(k)) < 0; });
 return list.length ? '<span class="tag" style="background:#4a6b7a">' + list.map(brewLabel).join(' / ') + '</span>' : '';
 }
 

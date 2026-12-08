@@ -135,6 +135,9 @@ footer .calc p{margin:0 auto 6px;max-width:900px;text-align:start;line-height:1.
 .calcout .g{font-weight:700;white-space:nowrap;text-align:end}
 .calcout tr.tot td{border-top:1.5px solid var(--line);font-weight:700}
 .calcout .taw{color:var(--muted);font-size:12.5px;padding-top:6px}
+.pickwrap{cursor:pointer}
+.pickwrap .cta{margin-top:8px;padding:0 2px;display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:700;color:#8a4b2a}
+.pickwrap .cta .arw{font-size:14px}
 </style>
 </head>
 <body dir="rtl">
@@ -510,16 +513,19 @@ const DATA = {"blends": [{"c": 1, "nAr": "أرز مدخن", "nEn": "Smoky Cedar"
       bits.push('طعمه الأساسي ' + fam + (b.fam2 ? ' مع لمسة ' + famName(b.fam2) : ''));
       bits.push('ريحته ' + f1(p.r) + '/10 ومرارته ' + f1(p.t) + '/10');
       if (a.purpose === 'energy') bits.push('قوته ' + f1(p.st) + '/10 وفيه روبوستا ' + b.rob + '% فبيدّي طاقة أعلى');
-      if (a.budget === 'cheap' && b.band) bits.push('وسعره في الفئة ' + T('band' + b.band));
-      if (a.budget === 'taste') bits.push('اخترناه على الطعم مش على السعر');
+      if (a.budget === 'cheap' && b.band) {
+        const bp = { 1: 'في الفئة الاقتصادية', 2: 'في الفئة المتوسطة', 3: 'في الفئة الفاخرة' }[b.band];
+        if (bp) bits.push(bp);
+      }
+      if (a.budget === 'taste') bits.push('الطعم هو اللي رشحه، مش التوفير');
       if (b.rob === 0) bits.push('من غير روبوستا خالص');
     } else {
       if (a.taste === 'floral' && b.fam !== 'FLR') bits.push('nothing is purely floral, so this is the closest fruity pick with a floral edge');
       bits.push('its core taste is ' + fam + (b.fam2 ? ' with a ' + famName(b.fam2) + ' edge' : ''));
       bits.push('aroma ' + f1(p.r) + '/10 and bitterness ' + f1(p.t) + '/10');
       if (a.purpose === 'energy') bits.push('strength ' + f1(p.st) + '/10 with ' + b.rob + '% robusta');
-      if (a.budget === 'cheap' && b.band) bits.push('it sits in the ' + T('band' + b.band) + ' price band');
-      if (a.budget === 'taste') bits.push('picked for taste, not price');
+      if (a.budget === 'cheap' && b.band) bits.push('it sits in the ' + T('band' + b.band) + ' band');
+      if (a.budget === 'taste') bits.push('picked for taste, not to save money');
       if (b.rob === 0) bits.push('no robusta at all');
     }
     if (a.roast && a.roast !== 'any') {
@@ -535,11 +541,14 @@ const DATA = {"blends": [{"c": 1, "nAr": "أرز مدخن", "nEn": "Smoky Cedar"
     return bits.join(lang === 'ar' ? '، و' : ', ') + '.';
   }
   function pickCard(b, a, isAlt) {
-    return '<div class="pick' + (isAlt ? ' alt' : '') + '" data-code="' + b.c + '">' +
+    return '<div class="pickwrap" data-code="' + b.c + '">' +
+      '<div class="pick' + (isAlt ? ' alt' : '') + '">' +
       hexSvg(b.prof, 108, { labels: false, color: famColor(b.fam) }) +
       '<div class="txt"><h5>' + nm(b) + ' <span style="font-weight:400;color:#7d6a5c;font-size:12px">#' + b.c + ' · ' + (lang === 'ar' ? b.tAr : b.tEn) + '</span></h5>' +
       '<p>' + (lang === 'ar' ? b.nEn : b.nAr) + ' · ' + (lang === 'ar' ? b.roastAr : b.roastEn) + '</p></div></div>' +
-      '<div class="why">' + why(b, a) + '</div>';
+      '<div class="why">' + why(b, a) + '</div>' +
+      '<div class="cta"><span>' + T('seeRatios') + '</span><span class="arw">' + (lang === 'ar' ? '←' : '→') + '</span></div>' +
+      '</div>';
   }
   function runQuiz(auto) {
     if (Object.keys(ans).length < DATA.quiz.length) { if (!auto) toast(T('needAll')); return; }
@@ -553,7 +562,7 @@ const DATA = {"blends": [{"c": 1, "nAr": "أرز مدخن", "nEn": "Smoky Cedar"
       '<h3 style="margin:14px 0 10px;font-size:15px">' + T('altTitle') + '</h3>' +
       pickCard(alt, ans, true);
     el.classList.add('show');
-    el.querySelectorAll('.pick').forEach(p => p.addEventListener('click', () => openBlend(+p.dataset.code)));
+    el.querySelectorAll('.pickwrap').forEach(p => p.addEventListener('click', () => openBlend(p.dataset.code)));
     if (!auto) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   function toast(msg) {

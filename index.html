@@ -481,34 +481,50 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
     if (Object.keys(ans).length === DATA.quiz.length) runQuiz(true);
   }
 
-  const FAMSEL = { floral: ['FLR', 'FRU'], fruity: ['FRU', 'FLR'], sweet: ['SWT', 'NUT'], nutty: ['NUT', 'SWT'], spicy: ['SPC', 'ERT'], strong: ['ERT', 'SPC'] };
+  const ADJFAM = { FLR: ['FRU'], FRU: ['FLR'], SWT: ['NUT'], NUT: ['SWT'], SPC: ['ERT'], ERT: ['SPC'] };
+  const FAMKEY = { floral: 'FLR', fruity: 'FRU', sweet: 'SWT', nutty: 'NUT', spicy: 'SPC', strong: 'ERT' };
+  const COSTS = DATA.blends.filter(b => typeof b.cost === 'number').map(b => b.cost).sort((x, y) => x - y);
+  function pricePct(b) {
+    if (typeof b.cost !== 'number' || !COSTS.length) return .5;
+    let n = 0; for (let i = 0; i < COSTS.length; i++) if (COSTS[i] < b.cost) n++;
+    return n / COSTS.length;
+  }
+  function affinity(b, k) {
+    if (b.fam === k) return 1;
+    if (b.fam2 === k) return .85;
+    const adj = ADJFAM[k] || [];
+    if (adj.indexOf(b.fam) >= 0) return .45;
+    if (adj.indexOf(b.fam2) >= 0) return .3;
+    return 0;
+  }
+  function cupTarget(st) { return st === 'light' ? { b: 4, t: 3 } : st === 'strong' ? { b: 7.5, t: 7.5 } : { b: 6, t: 5.5 }; }
+  function brewPool(a) {
+    const p = DATA.blends.filter(b => (b.brew || []).indexOf(a.brew) >= 0);
+    return p.length ? p : DATA.blends;
+  }
   function score(b, a) {
-    const p = b.prof; let s = 0;
-    const R = b.roastAr;
-    if (a.roast === 'light' || a.roast === 'med') {
-      if (R === 'غامق') s -= 60;
-      if (R === 'فاتح إلى وسط') s += (a.roast === 'med' ? .5 : 1.3);
-      if (a.roast === 'med' && R === 'وسط') s += 1.3;
-      if (a.roast === 'light' && R === 'وسط') s += .4;
-    } else if (a.roast === 'dark') {
-      if (R === 'فاتح إلى وسط') s -= 60;
-      if (R === 'غامق') s += 1.6;
-      if (R === 'وسط') s += .6;
+    const p = b.prof;
+    const r = p.r / 10, s = p.s / 10, ar = p.a / 10, bo = p.b / 10, t = p.t / 10, st = p.st / 10;
+    const tasteS = .30 * r + .25 * s + .25 * ar + .20 * bo;
+    const energyS = .65 * (b.rob / 100) + .28 * st + .07 * t;
+    const bothS = .45 * tasteS + .55 * energyS;
+    let v = 5 * ({ taste: tasteS, energy: energyS, both: bothS }[a.purpose] || bothS);
+    const fs = a.purpose === 'energy' ? .4 : (a.purpose === 'both' ? .8 : 1);
+    v += 4 * fs * affinity(b, FAMKEY[a.taste] || 'SWT');
+    const pp = pricePct(b);
+    if (a.budget === 'cheap') v += 3 * (1 - pp);
+    else if (a.budget === 'mid') v += 3 * (1 - Math.abs(pp - .5) * 2);
+    else v += 3 * pp;
+    const tg = cupTarget(a.strength);
+    const dist = (Math.abs(p.b - tg.b) + Math.abs(p.t - tg.t)) / 18;
+    v += 3.5 * (1 - Math.min(1, dist * 1.6));
+    if (a.roast && a.roast !== 'any') {
+      const want = { light: ['فاتح', 'فاتح إلى وسط'], med: ['وسط', 'فاتح إلى وسط'], dark: ['غامق'] }[a.roast] || [];
+      if (want.indexOf(b.roastAr) >= 0) v += 2.5;
+      else if (b.roastAr.indexOf('أو') >= 0) v += 1.5;
+      else v -= 2;
     }
-    if (a.purpose === 'taste') s += 2.2 * p.r / 10 + 1.2 * p.s / 10 + 1.0 * p.a / 10;
-    else if (a.purpose === 'energy') s += 1.2 * p.st / 10 + 0.5 * p.t / 10 + 12.0 * (b.rob / 100);
-    else s += 1.1 * p.r / 10 + .6 * p.s / 10 + .5 * p.a / 10 + 1.25 * p.st / 10 + .5 * p.t / 10 + 1.0 * (b.rob / 100);
-    const pair = FAMSEL[a.taste] || [];
-    if (b.fam === pair[0]) s += 3.2; else if (b.fam === pair[1]) s += 1.6;
-    if (b.fam2 === pair[0]) s += 1.0; else if (b.fam2 === pair[1]) s += .5;
-    const costN = (b.cost === undefined || b.cost === null) ? .5 : Math.max(0, Math.min(1, (b.cost - 240) / 320));
-    if (a.budget === 'cheap') s += 2.4 * (1 - costN) + 1.2 * (b.rob / 100);
-    else if (a.budget === 'mid') s += 1.8 * (1 - Math.abs(costN - .45) * 1.6);
-    else s += 1.4 * p.r / 10 + .6 * (1 - costN);
-    if (a.brew) s += ((b.brew || []).indexOf(a.brew) >= 0) ? 3.2 : -2.2;
-    const tgt = a.strength === 'light' ? { t: 3, b: 4.5 } : a.strength === 'strong' ? { t: 7.5, b: 7.5 } : { t: 5.5, b: 6 };
-    s -= Math.abs(p.t - tgt.t) * .55 + Math.abs(p.b - tgt.b) * .35;
-    return s;
+    return v;
   }
   /* roastwhy */
   function why(b, a) {
@@ -516,21 +532,29 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
     const fam = famName(b.fam);
     const bits = [];
     if (lang === 'ar') {
-      bits.push('طعمه الأساسي ' + fam + (b.fam2 ? ' مع لمسة ' + famName(b.fam2) + (b.fam2 === 'FLR' ? ' واضحة من السيدامو' : '') : ''));
+      bits.push('طعمه الأساسي ' + fam + (b.fam2 ? ' مع لمسة ' + famName(b.fam2) + (b.fam2 === 'FLR' ? ' زهرية' : '') : ''));
       bits.push('ريحته ' + f1(p.r) + '/10 ومرارته ' + f1(p.t) + '/10');
       if (a.purpose === 'energy') bits.push(b.rob > 0 ? ('قوته ' + f1(p.st) + '/10، وفيه روبوستا ' + b.rob + '% وده اللي بيزوّد الكافيين والطاقة') : ('قوته ' + f1(p.st) + '/10، ومن غير روبوستا فالكافيين فيه أقل'));
       if (a.budget === 'cheap' && b.band) {
         const bp = { 1: 'في الفئة الاقتصادية', 2: 'في الفئة المتوسطة', 3: 'في الفئة الفاخرة' }[b.band];
         if (bp) bits.push(bp);
       }
-      if (a.budget === 'taste') bits.push(b.band === 3 ? 'وفي الفئة الفاخرة' : 'الطعم هو اللي رشحه، زي ما طلبت');
+      const ppA = pricePct(b);
+      if (a.budget === 'taste') bits.push(ppA >= .66 ? 'وسعره في أعلى فئة عندنا' : 'وسعره أقرب حاجة للفئة اللي طلبتها');
+      if (a.budget === 'mid') bits.push(Math.abs(ppA - .5) <= .22 ? 'وسعره في الوسط' : 'وسعره أقرب حاجة للوسط');
+      const tgA = cupTarget(a.strength);
+      bits.push(Math.abs(p.b - tgA.b) <= .8 ? ('وجسمه ' + f1(p.b) + '/10 زي الفنجان اللي طلبته') : (p.b > tgA.b ? ('وجسمه ' + f1(p.b) + '/10، أتقل شوية من اللي طلبته') : ('وجسمه ' + f1(p.b) + '/10، أخف شوية من اللي طلبته')));
       if (b.rob === 0 && a.purpose !== 'energy') bits.push('من غير روبوستا خالص');
     } else {
-      bits.push('its core taste is ' + fam + (b.fam2 ? ' with a ' + famName(b.fam2) + ' edge' + (b.fam2 === 'FLR' ? ' from the Sidamo' : '') : ''));
+      bits.push('its core taste is ' + fam + (b.fam2 ? ' with a ' + famName(b.fam2) + ' edge' + (b.fam2 === 'FLR' ? ' of flowers' : '') : ''));
       bits.push('aroma ' + f1(p.r) + '/10 and bitterness ' + f1(p.t) + '/10');
       if (a.purpose === 'energy') bits.push(b.rob > 0 ? ('strength ' + f1(p.st) + '/10, and ' + b.rob + '% robusta is what raises the caffeine and the energy') : ('strength ' + f1(p.st) + '/10, with no robusta so the caffeine is lower'));
       if (a.budget === 'cheap' && b.band) bits.push('it sits in the ' + T('band' + b.band) + ' band');
-      if (a.budget === 'taste') bits.push(b.band === 3 ? 'it sits in the premium band' : 'picked for taste, as you asked');
+      const ppE = pricePct(b);
+      if (a.budget === 'taste') bits.push(ppE >= .66 ? 'and it sits in our top price tier' : 'and it is the closest we have to that price tier');
+      if (a.budget === 'mid') bits.push(Math.abs(ppE - .5) <= .22 ? 'and it sits in the middle of the price range' : 'and it is the closest to the middle price range');
+      const tgE = cupTarget(a.strength);
+      bits.push(Math.abs(p.b - tgE.b) <= .8 ? ('body ' + f1(p.b) + '/10, right where you asked') : (p.b > tgE.b ? ('body ' + f1(p.b) + '/10, a touch heavier than you asked') : ('body ' + f1(p.b) + '/10, a touch lighter than you asked')));
       if (b.rob === 0 && a.purpose !== 'energy') bits.push('no robusta at all');
     }
     if (a.roast && a.roast !== 'any') {
@@ -562,9 +586,8 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
   }
   function runQuiz(auto) {
     if (Object.keys(ans).length < DATA.quiz.length) { if (!auto) toast(T('needAll')); return; }
-    const floralPool = DATA.blends.filter(b => b.fam === 'FLR' || b.fam2 === 'FLR');
-    const pool = (ans.taste === 'floral' && floralPool.length) ? floralPool : DATA.blends;
-    const ranked = pool.map(b => ({ b: b, s: (function () { try { return score(b, ans); } catch (e) { return 0; } })() })).sort((x, y) => y.s - x.s);
+    const pool = brewPool(ans);
+    const ranked = pool.map(b => ({ b: b, s: (function () { try { return score(b, ans); } catch (e) { return 0; } })() })).sort((x, y) => (y.s - x.s) || String(x.b.c).localeCompare(String(y.b.c)));
     const best = ranked[0].b;
     let alt = ranked.slice(1).find(r => r.b.fam !== best.fam) || ranked[1].b;
     alt = alt.b || alt;

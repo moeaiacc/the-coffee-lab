@@ -506,10 +506,11 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
     const p = b.prof;
     const r = p.r / 10, s = p.s / 10, ar = p.a / 10, bo = p.b / 10, t = p.t / 10, st = p.st / 10;
     const tasteS = .30 * r + .25 * s + .25 * ar + .20 * bo;
-    const energyS = .65 * (b.rob / 100) + .28 * st + .07 * t;
+    const energyS = .75 * (b.rob / 100) + .20 * st + .05 * t;
     const bothS = .45 * tasteS + .55 * energyS;
-    let v = 5 * ({ taste: tasteS, energy: energyS, both: bothS }[a.purpose] || bothS);
-    const fs = a.purpose === 'energy' ? .4 : (a.purpose === 'both' ? .8 : 1);
+    const pw = a.purpose === 'energy' ? 6.5 : 5;
+    let v = pw * ({ taste: tasteS, energy: energyS, both: bothS }[a.purpose] || bothS);
+    const fs = a.purpose === 'energy' ? .35 : (a.purpose === 'both' ? .8 : 1);
     v += 4 * fs * affinity(b, FAMKEY[a.taste] || 'SWT');
     const pp = pricePct(b);
     if (a.budget === 'cheap') v += 3 * (1 - pp);
@@ -517,7 +518,7 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
     else v += 3 * pp;
     const tg = cupTarget(a.strength);
     const dist = (Math.abs(p.b - tg.b) + Math.abs(p.t - tg.t)) / 18;
-    v += 3.5 * (1 - Math.min(1, dist * 1.6));
+    v += 3.8 * (1 - Math.min(1, dist * 1.6));
     if (a.roast && a.roast !== 'any') {
       const want = { light: ['فاتح', 'فاتح إلى وسط'], med: ['وسط', 'فاتح إلى وسط'], dark: ['غامق'] }[a.roast] || [];
       if (want.indexOf(b.roastAr) >= 0) v += 2.5;

@@ -496,7 +496,7 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
       if (R === 'وسط') s += .6;
     }
     if (a.purpose === 'taste') s += 2.2 * p.r / 10 + 1.2 * p.s / 10 + 1.0 * p.a / 10;
-    else if (a.purpose === 'energy') s += 2.5 * p.st / 10 + 1.0 * p.t / 10 + 2.0 * (b.rob / 100);
+    else if (a.purpose === 'energy') s += 1.2 * p.st / 10 + 0.5 * p.t / 10 + 12.0 * (b.rob / 100);
     else s += 1.1 * p.r / 10 + .6 * p.s / 10 + .5 * p.a / 10 + 1.25 * p.st / 10 + .5 * p.t / 10 + 1.0 * (b.rob / 100);
     const pair = FAMSEL[a.taste] || [];
     if (b.fam === pair[0]) s += 3.2; else if (b.fam === pair[1]) s += 1.6;
@@ -518,7 +518,7 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
     if (lang === 'ar') {
       bits.push('طعمه الأساسي ' + fam + (b.fam2 ? ' مع لمسة ' + famName(b.fam2) + (b.fam2 === 'FLR' ? ' واضحة من السيدامو' : '') : ''));
       bits.push('ريحته ' + f1(p.r) + '/10 ومرارته ' + f1(p.t) + '/10');
-      if (a.purpose === 'energy') bits.push(b.rob > 0 ? ('قوته ' + f1(p.st) + '/10 وفيه روبوستا ' + b.rob + '% فبيدّي طاقة أعلى') : ('قوته ' + f1(p.st) + '/10 من غير روبوستا'));
+      if (a.purpose === 'energy') bits.push(b.rob > 0 ? ('قوته ' + f1(p.st) + '/10، وفيه روبوستا ' + b.rob + '% وده اللي بيزوّد الكافيين والطاقة') : ('قوته ' + f1(p.st) + '/10، ومن غير روبوستا فالكافيين فيه أقل'));
       if (a.budget === 'cheap' && b.band) {
         const bp = { 1: 'في الفئة الاقتصادية', 2: 'في الفئة المتوسطة', 3: 'في الفئة الفاخرة' }[b.band];
         if (bp) bits.push(bp);
@@ -528,7 +528,7 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
     } else {
       bits.push('its core taste is ' + fam + (b.fam2 ? ' with a ' + famName(b.fam2) + ' edge' + (b.fam2 === 'FLR' ? ' from the Sidamo' : '') : ''));
       bits.push('aroma ' + f1(p.r) + '/10 and bitterness ' + f1(p.t) + '/10');
-      if (a.purpose === 'energy') bits.push(b.rob > 0 ? ('strength ' + f1(p.st) + '/10 with ' + b.rob + '% robusta') : ('strength ' + f1(p.st) + '/10 with no robusta'));
+      if (a.purpose === 'energy') bits.push(b.rob > 0 ? ('strength ' + f1(p.st) + '/10, and ' + b.rob + '% robusta is what raises the caffeine and the energy') : ('strength ' + f1(p.st) + '/10, with no robusta so the caffeine is lower'));
       if (a.budget === 'cheap' && b.band) bits.push('it sits in the ' + T('band' + b.band) + ' band');
       if (a.budget === 'taste') bits.push(b.band === 3 ? 'it sits in the premium band' : 'picked for taste, as you asked');
       if (b.rob === 0 && a.purpose !== 'energy') bits.push('no robusta at all');
@@ -555,7 +555,7 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
       '<div class="pick' + (isAlt ? ' alt' : '') + '">' +
       hexSvg(b.prof, 108, { labels: false, color: famColor(b.fam) }) +
       '<div class="txt"><h5>' + nm(b) + ' <span style="font-weight:400;color:#7d6a5c;font-size:12px">#' + b.c + ' · ' + (lang === 'ar' ? b.tAr : b.tEn) + '</span></h5>' +
-      '<p>' + (lang === 'ar' ? b.nEn : b.nAr) + ' · ' + (lang === 'ar' ? b.roastAr : b.roastEn) + '</p></div></div>' +
+      '<p>' + (lang === 'ar' ? b.nEn : b.nAr) + ' · ' + (lang === 'ar' ? b.roastAr : b.roastEn) + ' · ' + T('robusta') + ' ' + b.rob + '%</p></div></div>' +
       '<div class="why">' + whySafe(b, a) + '</div>' +
       '<div class="cta"><span>' + T('seeRatios') + '</span><span class="arw">' + (lang === 'ar' ? '←' : '→') + '</span></div>' +
       '</div>';

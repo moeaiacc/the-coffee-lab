@@ -518,20 +518,20 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
     if (lang === 'ar') {
       bits.push('طعمه الأساسي ' + fam + (b.fam2 ? ' مع لمسة ' + famName(b.fam2) + (b.fam2 === 'FLR' ? ' واضحة من السيدامو' : '') : ''));
       bits.push('ريحته ' + f1(p.r) + '/10 ومرارته ' + f1(p.t) + '/10');
-      if (a.purpose === 'energy') bits.push('قوته ' + f1(p.st) + '/10 وفيه روبوستا ' + b.rob + '% فبيدّي طاقة أعلى');
+      if (a.purpose === 'energy') bits.push(b.rob > 0 ? ('قوته ' + f1(p.st) + '/10 وفيه روبوستا ' + b.rob + '% فبيدّي طاقة أعلى') : ('قوته ' + f1(p.st) + '/10 من غير روبوستا'));
       if (a.budget === 'cheap' && b.band) {
         const bp = { 1: 'في الفئة الاقتصادية', 2: 'في الفئة المتوسطة', 3: 'في الفئة الفاخرة' }[b.band];
         if (bp) bits.push(bp);
       }
       if (a.budget === 'taste') bits.push(b.band === 3 ? 'وفي الفئة الفاخرة' : 'الطعم هو اللي رشحه، زي ما طلبت');
-      if (b.rob === 0) bits.push('من غير روبوستا خالص');
+      if (b.rob === 0 && a.purpose !== 'energy') bits.push('من غير روبوستا خالص');
     } else {
       bits.push('its core taste is ' + fam + (b.fam2 ? ' with a ' + famName(b.fam2) + ' edge' + (b.fam2 === 'FLR' ? ' from the Sidamo' : '') : ''));
       bits.push('aroma ' + f1(p.r) + '/10 and bitterness ' + f1(p.t) + '/10');
-      if (a.purpose === 'energy') bits.push('strength ' + f1(p.st) + '/10 with ' + b.rob + '% robusta');
+      if (a.purpose === 'energy') bits.push(b.rob > 0 ? ('strength ' + f1(p.st) + '/10 with ' + b.rob + '% robusta') : ('strength ' + f1(p.st) + '/10 with no robusta'));
       if (a.budget === 'cheap' && b.band) bits.push('it sits in the ' + T('band' + b.band) + ' band');
       if (a.budget === 'taste') bits.push(b.band === 3 ? 'it sits in the premium band' : 'picked for taste, as you asked');
-      if (b.rob === 0) bits.push('no robusta at all');
+      if (b.rob === 0 && a.purpose !== 'energy') bits.push('no robusta at all');
     }
     if (a.roast && a.roast !== 'any') {
       const rn = lang === 'ar' ? b.roastAr : b.roastEn;

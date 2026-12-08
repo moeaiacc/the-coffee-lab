@@ -207,6 +207,7 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
   let filter = 'all';
   let brew = 'all';
   let expanded = false;
+  let curCode = null;
 
   const $ = s => document.querySelector(s);
   const T = k => (UI[lang][k] !== undefined ? UI[lang][k] : k);
@@ -398,6 +399,7 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
   function openBlend(code) {
     const b = ALL().find(x => String(x.c) === String(code));
     if (!b) return;
+    curCode = String(b.c);
     const comps = b.comps.map(c => {
       const hasP = !(c.pct === null || c.pct === undefined);
       return '<tr><td>' + (lang === 'ar' ? c.ar : (c.en || c.ar)) + '</td>' +
@@ -442,6 +444,7 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
     history.replaceState(null, '', '#b=' + b.c);
   }
   function closeBlend() {
+    curCode = null;
     $('#sheet').classList.remove('open');
     document.body.style.overflow = '';
     if (location.hash.indexOf('#b=') === 0) history.replaceState(null, '', location.pathname + location.search);
@@ -591,6 +594,7 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
     const cl = document.querySelector('[data-i18n-list=calc]');
     if (cl) cl.innerHTML = UI[lang].calc.map(x => '<p>' + x + '</p>').join('');
     renderFilters(); renderBrew(); renderGrid(); renderQuiz();
+    if (curCode) openBlend(curCode);
   }
   $('#langBtn').addEventListener('click', () => { lang = lang === 'ar' ? 'en' : 'ar'; applyLang(); });
 

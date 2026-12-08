@@ -525,7 +525,7 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
       const want = { light: ['فاتح', 'فاتح إلى وسط'], med: ['وسط', 'فاتح إلى وسط'], dark: ['غامق'] }[a.roast] || [];
       const hit = want.indexOf(b.roastAr) >= 0;
       bits.push(lang === 'ar'
-        ? (flex ? 'وتحميصه بيتظبط على اللي تحبه' : (hit ? ('تحميصه ' + rn + ' زي ما اخترت') : ('وتحميصه ' + rn + '، أقرب حاجة للي طلبته')))
+        ? (flex ? 'وتحميصه بيتظبط على اللي تحبه' : (hit ? ('تحميصه ' + rn + ' زي ما اخترت') : ('تحميصه ' + rn + '، أقرب حاجة للي طلبته')))
         : (flex ? 'its roast can go whichever way you like' : (hit ? ('roasted ' + rn.toLowerCase() + ' as you asked') : ('roasted ' + rn.toLowerCase() + ', the closest to what you asked'))));
     }
     if (a.brew && (b.brew || []).indexOf(a.brew) >= 0) {

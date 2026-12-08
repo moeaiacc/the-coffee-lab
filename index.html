@@ -544,13 +544,16 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
     }
     return bits.join(lang === 'ar' ? '، و' : ', ') + '.';
   }
+  function whySafe(b, a) {
+    try { return why(b, a); } catch (e) { return lang === 'ar' ? 'توليفة قريبة من اللي طلبته.' : 'A blend close to what you asked for.'; }
+  }
   function pickCard(b, a, isAlt) {
     return '<div class="pickwrap" data-code="' + b.c + '">' +
       '<div class="pick' + (isAlt ? ' alt' : '') + '">' +
       hexSvg(b.prof, 108, { labels: false, color: famColor(b.fam) }) +
       '<div class="txt"><h5>' + nm(b) + ' <span style="font-weight:400;color:#7d6a5c;font-size:12px">#' + b.c + ' · ' + (lang === 'ar' ? b.tAr : b.tEn) + '</span></h5>' +
       '<p>' + (lang === 'ar' ? b.nEn : b.nAr) + ' · ' + (lang === 'ar' ? b.roastAr : b.roastEn) + '</p></div></div>' +
-      '<div class="why">' + why(b, a) + '</div>' +
+      '<div class="why">' + whySafe(b, a) + '</div>' +
       '<div class="cta"><span>' + T('seeRatios') + '</span><span class="arw">' + (lang === 'ar' ? '←' : '→') + '</span></div>' +
       '</div>';
   }
@@ -558,7 +561,7 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
     if (Object.keys(ans).length < DATA.quiz.length) { if (!auto) toast(T('needAll')); return; }
     const floralPool = DATA.blends.filter(b => b.fam === 'FLR' || b.fam2 === 'FLR');
     const pool = (ans.taste === 'floral' && floralPool.length) ? floralPool : DATA.blends;
-    const ranked = pool.map(b => ({ b: b, s: score(b, ans) })).sort((x, y) => y.s - x.s);
+    const ranked = pool.map(b => ({ b: b, s: (function () { try { return score(b, ans); } catch (e) { return 0; } })() })).sort((x, y) => y.s - x.s);
     const best = ranked[0].b;
     let alt = ranked.slice(1).find(r => r.b.fam !== best.fam) || ranked[1].b;
     alt = alt.b || alt;

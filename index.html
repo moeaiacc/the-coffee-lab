@@ -305,7 +305,7 @@ const DATA = {"blends": [{"c": 1, "nAr": "خشب مدخن", "nEn": "Smoky Cedar"
       mb.onclick = () => { expanded = !expanded; renderGrid(); };
     }
     $('#grid').querySelectorAll('.card').forEach(el => {
-      const open = () => openBlend(+el.dataset.code);
+      const open = () => openBlend(el.dataset.code);
       el.addEventListener('click', open);
       el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     });
